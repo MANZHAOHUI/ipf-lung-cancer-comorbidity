@@ -1,0 +1,30 @@
+# IPF x lung cancer comorbidity: multi-layer causal framework -- pip dependencies
+# Install: after conda activate ipf_lc_fm
+#   pip install -r C:\ipf_lc_project\scripts\python\requirements.txt
+# torch from the official PyTorch cu121 index (about 2.4 GB); other packages from PyPI.
+# If PyPI is slow, a mirror can be added after the command with  -i <mirror URL>  ,
+# and the --extra-index-url below still sends torch to the official index.
+#
+# Geneformer is not in this list: its HF repository holds several GB of LFS weights and does not support partial cloning by pip; installed separately, see step 3 in the header of environment.yml.
+# celloracle is not in this list: its dependency velocyto has no precompiled wheel on Windows and needs local compilation;
+# layer 6 uses Geneformer and scTenifoldKnk, both first calibrated on real single-cell CRISPR knockout data (60).
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.3.1+cu121
+torchvision==0.18.1+cu121
+numpy<2    # torch 2.3.x wheels are built against NumPy 1.x; tensor-array conversion fails under NumPy 2 (supported from torch 2.4)
+pandas
+scipy
+scikit-learn
+h5py
+pyarrow
+scanpy
+anndata
+scvi-tools               # 21b: scVI integration (route B)
+celltypist               # 22: independent annotation check with the Human Lung Cell Atlas model
+transformers==4.46.3     # Geneformer commit 1f7fbae4 pins 4.46 in its requirements.txt; 5.x removed the SpecialTokensMixin it uses
+datasets<3
+accelerate
+huggingface_hub
+loompy
+leidenalg
+igraph

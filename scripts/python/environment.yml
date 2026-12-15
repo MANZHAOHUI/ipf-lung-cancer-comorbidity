@@ -1,0 +1,33 @@
+# IPF x lung cancer comorbidity: multi-layer causal framework -- Python/GPU environment (conda handles only python and pip)
+# Purpose: 21b scVI integration, 22/25 CellTypist, 60/61 Geneformer zero-shot in-silico knockout
+#   (CellOracle is not included because velocyto cannot be compiled on Windows; scGPT zero-shot embeddings were inferior to scVI, see the header of 21b, not included)
+#
+# Created in three steps, run in Anaconda Prompt:
+#   Step 1 (conda, python only, a few seconds)
+#     conda env create -f C:\ipf_lc_project\scripts\python\environment.yml --solver=classic
+#   Step 2 (pip, all scientific and model packages)
+#     conda activate ipf_lc_fm
+#     pip install -r C:\ipf_lc_project\scripts\python\requirements.txt
+#   Step 3 (Geneformer: code, gene dictionaries and V2-104M weights fetched from Hugging Face in one go, pinned commit 1f7fbae4, 2026-09-12; no git)
+#     Note: the 4 gene dictionaries (*.pkl) and the model weights in the repository are LFS files; cloning with git while skipping LFS gives only placeholder text,
+#           and reading the dictionaries fails after import, so huggingface_hub is used to download file by file (about 430 MB).
+#     python C:\ipf_lc_project\scripts\python\geneformer_download.py
+#     (longer timeout, one file at a time, automatic resume after interruption, sizes checked file by file at the end; see the header of that script)
+#     pip install D:\ipf_lc_data\tools\Geneformer bitsandbytes==0.49.2 peft==0.13.2 torch==2.3.1+cu121 transformers==4.46.3 "numpy<2" --extra-index-url https://download.pytorch.org/whl/cu121
+#     (torch, transformers and numpy are pinned in the same line so that dependency resolution does not upgrade them: the latest bitsandbytes 0.50 requires torch >= 2.4 and would replace the CUDA
+#      torch with the CPU build from PyPI; 0.49.2 requires torch >= 2.3 and has Windows wheels. peft 0.13.2 is contemporaneous with transformers 4.46.)
+#     (the model directory is GENEFORMER_DIR of 00_config.R)
+# Check:
+#   python -c "import torch;print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+#     expected output 2.3.1+cu121 True NVIDIA RTX 500 Ada Generation Laptop GPU
+#   python -c "import pickle, geneformer, scvi, celltypist; d = pickle.load(open(geneformer.TOKEN_DICTIONARY_FILE, 'rb')); print(type(d).__name__, len(d))"
+#     expected output dict followed by a number of about twenty thousand (model vocabulary 20,275); "invalid load key" means the dictionaries are LFS placeholder text and step 3 must be redone
+#
+# GPU memory 4 GB: Geneformer inference forward_batch_size = 4 (set in 60/61); no fine-tuning.
+name: ipf_lc_fm
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.10
+  - pip
